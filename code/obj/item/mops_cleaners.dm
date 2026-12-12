@@ -7,6 +7,7 @@ SPONGES??
 WET FLOOR SIGN
 HANDHELD VACUUM
 TRASH BAG
+DUELSWEEPER (mop+broom)
 
 */
 #define MAX_CAN_PUSH 50
@@ -183,12 +184,6 @@ TRASH BAG
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "mop_orange"
 	item_state = "mop_orange"
-
-/obj/item/mop/nanotrasen
-	desc = "Now YOU are on top of the world of janitorial paraphernalia. Doesn't make mopping up the blood feel any better, though."
-	name = "emergency mop"
-	icon_state = "mop_nt"
-	force = 5
 
 /obj/item/mop/orange/battleworn
 	desc = "It's been through some shit."
@@ -436,7 +431,7 @@ TRASH BAG
 		I.glide_size = 0
 		I.set_loc(pushed_to)
 		I.glide_size = original_glide
-		
+
 		pushed_item_count++
 
 
@@ -445,13 +440,6 @@ TRASH BAG
 	return TRUE
 
 #undef PUSH_BATCH_SIZE
-
-/obj/item/broom/nanotrasen
-	desc = "This one is NOT humble. Look at that detailing!"
-	name = "emergency push broom"
-	inhand_image_icon = 'icons/mob/inhand/hand_tools.dmi'
-	icon_state = "broom_nt"
-	force = 5
 
 // SPONGES? idk
 
@@ -1619,5 +1607,58 @@ TYPEINFO(/obj/item/handheld_vacuum/overcharged)
 			projectile.create_reagents(100)
 		src.reagents.trans_to_direct(projectile.reagents, 100)
 		playsound(src.loc, 'sound/effects/bigwave.ogg', 50, 1)
+
+// DUELSWEEPER
+
+/obj/item/broom/duelsweep
+	desc = "This one is NOT humble. Look at that detailing!"
+	name = "emergency push broom"
+	inhand_image_icon = 'icons/mob/inhand/hand_tools.dmi'
+	icon_state = "broom_nt"
+	force = 5
+	var/obj/item/mop/duelsweep/othermode = null
+
+	New(is_first=TRUE)
+		. = ..()
+		if(is_first)
+			src.othermode = new(FALSE)
+			src.othermode.othermode = src
+
+	attack_self(mob/user)
+		user.u_equip(src)
+		user.put_in_hand_or_drop(src.othermode)
+
+	disposing()
+		. = ..()
+		if(istype(src.othermode.othermode))
+			src.othermode.othermode = null
+
+		if(istype(src.othermode))
+			src.othermode = null
+
+/obj/item/mop/duelsweep
+	desc = "Now YOU are on top of the world of janitorial paraphernalia. Doesn't make mopping up the blood feel any better, though."
+	name = "emergency mop"
+	icon_state = "mop_nt"
+	force = 5
+	var/obj/item/broom/duelsweep/othermode = null
+
+	New(is_first=TRUE)
+		. = ..()
+		if(is_first)
+			src.othermode = new(FALSE)
+			src.othermode.othermode = src
+
+	attack_self(mob/user)
+		user.u_equip(src)
+		user.put_in_hand_or_drop(src.othermode)
+
+	disposing()
+		. = ..()
+		if(istype(src.othermode.othermode))
+			src.othermode.othermode = null
+
+		if(istype(src.othermode))
+			src.othermode = null
 
 #undef MAX_CAN_PUSH
