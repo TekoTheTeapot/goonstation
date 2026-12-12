@@ -1625,6 +1625,7 @@ TYPEINFO(/obj/item/handheld_vacuum/overcharged)
 			src.othermode.othermode = src
 
 	attack_self(mob/user)
+		src.forensic_holder.copy_to(src.othermode.forensic_holder)
 		user.u_equip(src)
 		user.put_in_hand_or_drop(src.othermode)
 
@@ -1650,6 +1651,7 @@ TYPEINFO(/obj/item/handheld_vacuum/overcharged)
 			src.othermode.othermode = src
 
 	attack_self(mob/user)
+		src.forensic_holder.copy_to(src.othermode.forensic_holder)
 		user.u_equip(src)
 		user.put_in_hand_or_drop(src.othermode)
 
